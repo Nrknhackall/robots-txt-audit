@@ -71,7 +71,7 @@ def audit_text(text: str) -> Report:
             if not active_agents:
                 issues.append(Issue(line_number, 'rule_without_user_agent'))
                 continue
-            if value and (not value.startswith('/') or BAD_PERCENT.search(value) or any(ord(c) < 0x21 for c in value)):
+            if value and (not value.startswith('/') or BAD_PERCENT.search(value) or any(ord(c) < 0x21 or ord(c) == 0x7f for c in value)):
                 issues.append(Issue(line_number, 'invalid_path_pattern'))
                 continue
             rules += 1
