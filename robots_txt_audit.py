@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
-DIRECTIVE_RE = re.compile(r'^([^:]+)\s*:\s*(.*?)\s*$')
+DIRECTIVE_RE = re.compile(r'^([^:]+)[ \t]*:[ \t]*(.*?)[ \t]*$')
 AGENT_RE = re.compile(r'^(?:\*|[A-Za-z_-]+)$', re.ASCII)
 BAD_PERCENT = re.compile(r'%(?![0-9A-Fa-f]{2})')
 
@@ -25,7 +25,7 @@ class Report:
     issues: list[Issue]
 
 def _strip_comment(line: str) -> str:
-    return line.split('#', 1)[0].strip()
+    return line.split('#', 1)[0].strip(' \t')
 
 def _valid_sitemap_url(value: str) -> bool:
     if BAD_PERCENT.search(value):
@@ -50,7 +50,11 @@ def audit_text(text: str) -> Report:
         if not match:
             issues.append(Issue(line_number, 'malformed_line'))
             continue
-        key, value = match.group(1).strip().casefold(), match.group(2)
+        raw_key, value = match.groups()
+        if any(char.isspace() and char not in ' \t' for char in raw_key):
+            issues.append(Issue(line_number, 'malformed_line'))
+            continue
+        key = raw_key.strip(' \t').casefold()
         if key == 'user-agent':
             if not AGENT_RE.fullmatch(value):
                 issues.append(Issue(line_number, 'invalid_user_agent'))

@@ -29,6 +29,18 @@ class RobotsAuditTests(unittest.TestCase):
                 self.assertEqual(r.rules, 0)
                 self.assertTrue(any(issue.code == 'invalid_user_agent' for issue in r.issues))
 
+    def test_only_space_and_tab_are_syntax_whitespace(self):
+        valid = audit_text('User-agent \t: \t*\r\nDisallow \t: \t/private\t\r\n')
+        self.assertEqual((valid.groups, valid.rules, valid.issues), (1, 1, []))
+        for whitespace in ('\u00a0', '\v'):
+            with self.subTest(whitespace=repr(whitespace)):
+                before_colon = audit_text(f'User-agent{whitespace}: *\n')
+                self.assertEqual([i.code for i in before_colon.issues], ['malformed_line'])
+                after_colon = audit_text(f'User-agent:{whitespace}*\n')
+                self.assertEqual([i.code for i in after_colon.issues], ['invalid_user_agent'])
+                path_value = audit_text(f'User-agent: *\nDisallow:{whitespace}/private\n')
+                self.assertEqual([i.code for i in path_value.issues], ['invalid_path_pattern'])
+
     def test_new_user_agent_after_rules_starts_group(self):
         r = audit_text('User-agent: A\nDisallow: /x\nUser-agent: B\nAllow: /\n')
         self.assertEqual(r.groups, 2)
