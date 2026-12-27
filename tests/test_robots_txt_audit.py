@@ -18,6 +18,17 @@ class RobotsAuditTests(unittest.TestCase):
         r = audit_text('User-agent: BotA\nUser-agent: BotB\nDisallow: /x\n')
         self.assertEqual((r.groups, r.rules, r.issues), (1, 1, []))
 
+    def test_only_cr_lf_and_crlf_are_record_separators(self):
+        for newline in ('\r', '\n', '\r\n'):
+            with self.subTest(newline=repr(newline)):
+                r = audit_text(f'User-agent: *{newline}Disallow: /private{newline}')
+                self.assertEqual((r.groups, r.rules, r.issues), (1, 1, []))
+        for separator in ('\u2028', '\v'):
+            with self.subTest(separator=repr(separator)):
+                r = audit_text(f'User-agent: *{separator}Disallow: /private\n')
+                self.assertEqual(r.rules, 0)
+                self.assertTrue(any(issue.code == 'invalid_user_agent' for issue in r.issues))
+
     def test_new_user_agent_after_rules_starts_group(self):
         r = audit_text('User-agent: A\nDisallow: /x\nUser-agent: B\nAllow: /\n')
         self.assertEqual(r.groups, 2)
