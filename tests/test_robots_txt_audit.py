@@ -53,6 +53,8 @@ class RobotsAuditTests(unittest.TestCase):
         self.assertEqual({i.code for i in r.issues}, {'invalid_user_agent', 'rule_without_user_agent'})
         r2 = audit_text('User-agent: bot\nDisallow: /bad%ZZ\n')
         self.assertEqual(r2.issues[0].code, 'invalid_path_pattern')
+        del_char = audit_text('User-agent: bot\nDisallow: /bad' + chr(0x7f) + 'path\n')
+        self.assertEqual(del_char.issues[0].code, 'invalid_path_pattern')
 
     def test_invalid_sitemap_url_is_not_fetched(self):
         r = audit_text('Sitemap: relative.xml\n')
