@@ -42,7 +42,7 @@ def audit_text(text: str) -> Report:
     groups = rules = sitemaps = 0
     active_agents: list[str] = []
     active_group_has_rule = False
-    for line_number, raw in enumerate(text.lstrip('\ufeff').splitlines(), 1):
+    for line_number, raw in enumerate(re.split(r'\r\n|\r|\n', text.lstrip('\ufeff')), 1):
         line = _strip_comment(raw)
         if not line:
             continue
