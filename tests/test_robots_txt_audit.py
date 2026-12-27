@@ -35,6 +35,12 @@ class RobotsAuditTests(unittest.TestCase):
         r = audit_text('Sitemap: relative.xml\n')
         self.assertEqual(r.issues[0].code, 'invalid_sitemap_url')
 
+    def test_sitemap_url_rejects_malformed_percent_encoding(self):
+        for url in ('https://example.test/sitemap%ZZ.xml', 'https://example.test/%'):
+            with self.subTest(url=url):
+                r = audit_text(f'Sitemap: {url}\n')
+                self.assertEqual(r.issues[0].code, 'invalid_sitemap_url')
+
     def test_unknown_extension_directive_ignored(self):
         r = audit_text('User-agent: *\nCrawl-delay: 5\n')
         self.assertEqual(r.issues, [])

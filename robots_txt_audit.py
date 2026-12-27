@@ -28,6 +28,8 @@ def _strip_comment(line: str) -> str:
     return line.split('#', 1)[0].strip()
 
 def _valid_sitemap_url(value: str) -> bool:
+    if BAD_PERCENT.search(value):
+        return False
     try:
         parts = urlsplit(value)
         _ = parts.port
