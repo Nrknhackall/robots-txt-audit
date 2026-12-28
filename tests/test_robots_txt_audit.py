@@ -14,6 +14,10 @@ class RobotsAuditTests(unittest.TestCase):
         r = audit_text(text)
         self.assertEqual((r.groups, r.rules, r.sitemaps, r.issues), (2, 3, 1, []))
 
+    def test_rfc_9309_leading_wildcard_example_is_valid(self):
+        r = audit_text('User-agent: *\nDisallow: *.gif$\n')
+        self.assertEqual((r.groups, r.rules, r.issues), (1, 1, []))
+
     def test_multiple_user_agents_share_group_before_rules(self):
         r = audit_text('User-agent: BotA\nUser-agent: BotB\nDisallow: /x\n')
         self.assertEqual((r.groups, r.rules, r.issues), (1, 1, []))
